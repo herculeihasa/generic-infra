@@ -33,7 +33,8 @@ security    Custom Checkov policies are well-formed and uniquely identified;
             configuration parses and extends the default rules.
 precommit   .pre-commit-config.yaml: remote hook repositories pinned to a
             release tag or a commit SHA; tools shared with CI use the version
-            of ci/tool-versions.env; additional dependencies are pinned; local
+            of ci/tool-versions.env; the Node.js runtime of the Node hooks
+            is an exact release; additional dependencies are pinned; local
             hook scripts exist (and are executable in Git); expensive hooks
             never run at commit time; project hooks cover every ci/projects
             manifest; push hooks are installed by `pre-commit install`; the
@@ -653,6 +654,15 @@ def tools_shared_with_ci_use_the_ci_version():
             yield f"expected one repository matching {url_part}, found {len(matches)}"
         elif matches[0]["rev"] != f"v{versions[key]}":
             yield f"{url_part}: rev {matches[0]['rev']} differs from {key}={versions[key]} (ci/tool-versions.env)"
+
+
+@check("precommit")
+def node_runtime_is_pinned():
+    # Unpinned, nodeenv installs the first entry of the Node.js index, possibly a pre-release.
+    config, _, _ = precommit()
+    node = str((config.get("default_language_version") or {}).get("node", ""))
+    if not re.match(r"^\d+\.\d+\.\d+$", node):
+        yield f"default_language_version.node must be an exact Node.js release (X.Y.Z), not '{node}'"
 
 
 @check("precommit")

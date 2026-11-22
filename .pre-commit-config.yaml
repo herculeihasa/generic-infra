@@ -20,6 +20,14 @@ minimum_pre_commit_version: "4.0.0"
 default_install_hook_types: [pre-commit, pre-push]
 default_stages: [pre-commit, manual]
 
+# Node.js runtime of the Node hooks (markdownlint-cli2), installed by nodeenv.
+# Pinned to an exact LTS release: unpinned, nodeenv takes the first entry of
+# the Node.js release index, which can be a pre-release (27.0.0-alpha.*) that
+# nodeenv cannot parse (ValueError ... '0-alpha'). Same version on every
+# workstation and in CI (checked by `ci/scripts/check-repo.py precommit`).
+default_language_version:
+  node: "26.13.1"
+
 repos:
   # ---------------------------------------------------------------------------
   # General repository hygiene

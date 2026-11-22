@@ -80,7 +80,8 @@ faster on the WSL filesystem (`~/src/...`).
 
 pre-commit installs the other tools itself, at the pinned versions of
 `.pre-commit-config.yaml`, on first use: Python packages, ShellCheck (wheel),
-Node.js through nodeenv if it is not installed (markdownlint-cli2), and a Go
+Node.js through nodeenv at the version of `default_language_version`
+(markdownlint-cli2; a system Node.js is not used), and a Go
 toolchain if Go is not installed, to build Gitleaks, terraform-docs and
 actionlint. **The first run takes several minutes** (about 8 minutes for
 Gitleaks on the reference workstation); later runs reuse the environments
@@ -219,6 +220,7 @@ would not catch more errors than the structural check plus GitHub's preview.
 |---|---|---|
 | `files were modified by this hook` | A fixer or terraform-docs rewrote a file | `git diff`, `git add`, commit again |
 | `[INFO] Installing environment for ...` takes minutes | First use of a hook (Go toolchain, Node.js, Python packages) | Wait once; `pre-commit install-hooks` does it in advance |
+| `ValueError: invalid literal for int() with base 10: '0-alpha'` after `Install prebuilt node (27.0.0-alpha...)` | No pinned Node.js: nodeenv took a pre-release from the Node.js index | Use a branch whose `.pre-commit-config.yaml` sets `default_language_version.node`, then commit again |
 | `[WinError 4551]` on Windows | Application control blocks the hook executables | Commit from WSL ([§3](#windows)) |
 | `` `pre-commit` not found. Did you forget to activate your virtualenv? `` | Hooks installed from another environment (Windows vs WSL) | Install pre-commit in the current environment |
 | `Your pre-commit configuration is unstaged` | `.pre-commit-config.yaml` modified but not staged | `git add .pre-commit-config.yaml` |
